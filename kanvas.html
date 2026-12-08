@@ -9,8 +9,8 @@
 <script id="kanvas-snapshot" type="application/json"></script>
 <style>
 :root {
-  --bg: #f3f4f7; --surface: #fff; --surface-2: #f7f8fa; --border: #e1e4ea; --border-strong: #c6ccd6;
-  --text: #151a25; --muted: #5a6577; --faint: #656d7b; --accent: #4f46e5; --accent-text: #fff; --raise: #fff;
+  --bg: #f8f6f4; --surface: #fff; --surface-2: #faf9f7; --border: rgb(0 0 0 / .08); --border-strong: rgb(0 0 0 / .16);
+  --text: #1c1a18; --muted: #54524f; --faint: #65635f; --accent: #4d53d9; --accent-text: #fff; --raise: #fff;
   --shadow: 0 1px 2px rgb(16 24 40 / .05), 0 1px 3px rgb(16 24 40 / .07);
   --shadow-lg: 0 14px 34px rgb(16 24 40 / .14), 0 3px 8px rgb(16 24 40 / .07);
   --proposed: #9b51e0; --todo: #0b94d8; --blocked: #8d97a7; --doing: #f5650f; --review: #e03a85; --done: #16a34a;
@@ -19,19 +19,19 @@
   --badge-mix: 60%; --toast-mix: 66%; --mark-mix: 80%; --danger: #dc2626; --yolo-mark: #c47b00;
   --yolo: #eda200; --y1: #fff1a8; --y2: #ffc61a; --y3: #ff9500; --y4: #ff6200; --yolo-ink: #3a2000;
   --yolo-fill: linear-gradient(100deg, var(--y1), var(--y2) 30%, var(--y3) 70%, var(--y4));
-  --edge: #cfd4dc; --edge-open: #6f7a8c; --lane: rgb(15 23 42 / .022); --grid: #dfe2e8;
+  --edge: rgb(0 0 0 / .16); --edge-open: #67635d; --lane: rgb(0 0 0 / .02); --grid: #edebe8;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --cw: 240px; --ch: 104px;
 }
 [data-theme="dark"] {
-  --bg: #0d0f14; --surface: #161920; --surface-2: #1c2028; --border: #282d38; --border-strong: #3a4150;
-  --text: #e6e8ec; --muted: #a0a8b6; --faint: #7f8799; --accent: #8b93ff; --accent-text: #0d0f14; --raise: #2a2f3a;
+  --bg: #100e0b; --surface: #181613; --surface-2: #201e1b; --border: rgb(255 255 255 / .08); --border-strong: rgb(255 255 255 / .15);
+  --text: #e9e7e5; --muted: #a7a4a0; --faint: #888682; --accent: #8a9bff; --accent-text: #0b0b0b; --raise: #262421;
   --shadow: 0 1px 2px rgb(0 0 0 / .45); --shadow-lg: 0 14px 34px rgb(0 0 0 / .55);
   --proposed: #b98af5; --todo: #3bb4f0; --blocked: #7a8597; --doing: #ff8a3d; --review: #f06aa8; --done: #3fcf78; --yolo: #ffc53d;
-  --todo-fill: var(--todo); --doing-fill: var(--doing); --review-fill: var(--review); --done-fill: var(--done); --fill-text: #0d0f14;
+  --todo-fill: var(--todo); --doing-fill: var(--doing); --review-fill: var(--review); --done-fill: var(--done); --fill-text: #0b0b0b;
   --badge-mix: 76%; --toast-mix: 45%; --mark-mix: 90%; --danger: #f6443d; --yolo-mark: var(--yolo);
-  --edge: #343a47; --edge-open: #7a8496; --lane: rgb(255 255 255 / .022); --grid: #1f232c;
+  --edge: rgb(255 255 255 / .14); --edge-open: #8a8580; --lane: rgb(255 255 255 / .02); --grid: #1a1815;
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
@@ -182,7 +182,7 @@ svg#edges { position: absolute; left: 0; top: 0; overflow: visible; pointer-even
 #world.focusing .edge.hover, #world.focusing .edge.menu-target { opacity: 1; }
 .card { position: absolute; left: 0; top: 0; width: var(--cw); height: var(--ch); padding: 9px 11px 8px; border-radius: 10px; background: color-mix(in srgb, var(--c) 8%, var(--surface)); border: 1.5px solid var(--c); box-shadow: var(--shadow); cursor: pointer; display: flex; flex-direction: column; gap: 3px; user-select: none; transition: opacity .15s, box-shadow .15s; }
 .card:hover { box-shadow: var(--shadow-lg); }
-[data-theme="dark"] :is(.card, .kcard) { background: color-mix(in srgb, var(--c) 12%, var(--surface)); }
+[data-theme="dark"] :is(.card, .kcard) { background: color-mix(in srgb, var(--c) 6%, var(--surface)); }
 :is(.card, .kcard).s-proposed { border-style: dashed; }
 :is(.card, .kcard).s-blocked, [data-theme="dark"] :is(.card, .kcard).s-blocked { border-color: color-mix(in srgb, var(--c) 80%, var(--border)); background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--c) 11%, var(--surface)) 0 5px, var(--surface) 5px 10px); }
 :is(.card, .kcard).s-done { border-color: color-mix(in srgb, var(--c) 55%, var(--border)); }
