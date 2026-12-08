@@ -4,7 +4,7 @@ Fork de [XMihura/Kanvas](https://github.com/XMihura/Kanvas) (MIT) para las herra
 
 Cambios respecto al original (mantenerlos mínimos para poder traer upstream):
 
-- `kanvas.html`: neutros de gris cálido, acento índigo, bordes de baja opacidad y tipografía Inter según el sistema `rocca-ui`
+- `kanvas.html`: **tema oscuro por defecto** (Linear es dark-first; una preferencia guardada sigue mandando), neutros de gris cálido, acento índigo, bordes de baja opacidad y tipografía Inter según el sistema `rocca-ui`
   (estilo Linear), con las tarjetas de estado más atenuadas en oscuro. Los valores se definen en OKLCH y se guardan convertidos a
   hex/rgb, porque los tests de contraste del repo leen hexadecimales. Los colores de estado son los de upstream (los tests exigen que
   los colores de grupo se distingan de ellos). Solo se tocan las variables de `:root` / `[data-theme="dark"]` y la mezcla de las tarjetas.

@@ -25,13 +25,13 @@
   --cw: 240px; --ch: 104px;
 }
 [data-theme="dark"] {
-  --bg: #100e0b; --surface: #181613; --surface-2: #201e1b; --border: rgb(255 255 255 / .08); --border-strong: rgb(255 255 255 / .15);
-  --text: #e9e7e5; --muted: #a7a4a0; --faint: #888682; --accent: #8a9bff; --accent-text: #0b0b0b; --raise: #262421;
+  --bg: #0b0c0d; --surface: #141516; --surface-2: #191a1c; --border: rgb(255 255 255 / .08); --border-strong: rgb(255 255 255 / .15);
+  --text: #f0f1f2; --muted: #a1a5ad; --faint: #858a93; --accent: #8a93f0; --accent-text: #0b0c0d; --raise: #202124;
   --shadow: 0 1px 2px rgb(0 0 0 / .45); --shadow-lg: 0 14px 34px rgb(0 0 0 / .55);
   --proposed: #b98af5; --todo: #3bb4f0; --blocked: #7a8597; --doing: #ff8a3d; --review: #f06aa8; --done: #3fcf78; --yolo: #ffc53d;
-  --todo-fill: var(--todo); --doing-fill: var(--doing); --review-fill: var(--review); --done-fill: var(--done); --fill-text: #0b0b0b;
+  --todo-fill: var(--todo); --doing-fill: var(--doing); --review-fill: var(--review); --done-fill: var(--done); --fill-text: #0b0c0d;
   --badge-mix: 76%; --toast-mix: 45%; --mark-mix: 90%; --danger: #f6443d; --yolo-mark: var(--yolo);
-  --edge: rgb(255 255 255 / .14); --edge-open: #8a8580; --lane: rgb(255 255 255 / .02); --grid: #1a1815;
+  --edge: rgb(255 255 255 / .14); --edge-open: #8a8f98; --lane: rgb(255 255 255 / .02); --grid: #121314;
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
@@ -787,8 +787,8 @@ dialog.dlg[open]:has(> form > .help) { display: flex; flex-direction: column; }
 <script>
   try {
     const p = JSON.parse(localStorage.getItem("kanvas:prefs") || "{}");
-    document.documentElement.dataset.theme = p.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-  } catch (e) { document.documentElement.dataset.theme = "light"; }
+    document.documentElement.dataset.theme = p.theme || "dark";
+  } catch (e) { document.documentElement.dataset.theme = "dark"; }
 </script>
 <header class="top">
   <div class="brand">
@@ -5559,7 +5559,7 @@ function download() {
 
 // With no theme chosen, the page follows the system setting, also when it changes.
 const systemDark = matchMedia("(prefers-color-scheme: dark)");
-const applyTheme = () => { document.documentElement.dataset.theme = prefs.theme || (systemDark.matches ? "dark" : "light"); };
+const applyTheme = () => { document.documentElement.dataset.theme = prefs.theme || "dark"; };
 function setThemePref(theme) { prefs.theme = theme; savePrefs(); applyTheme(); }
 
 // Images pasted or dropped into a description or note are kept next to the board, and their Markdown goes in at the
