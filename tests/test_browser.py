@@ -374,6 +374,16 @@ class BrowserSmokeTests(unittest.TestCase):
         self.until("All pressed and the rest off", f"{chips}.filter((c) => c.getAttribute('aria-pressed') === 'true').length === 1 && "
                                                    f"{chips}[0].classList.contains('s-all')")
 
+    def test_spotlight_search_opens_a_task_from_the_magnifier(self):
+        """The app bar has one magnifier; it opens a search box that lists matches and opens the chosen task."""
+        self.load()
+        self.page.js("document.querySelector('#spot').click()")
+        self.until("spotlight open", "!!document.querySelector('dialog.spot[open]')")
+        self.page.js("(() => { const i = document.querySelector('dialog.spot input'); i.value = 'FE-04'; i.dispatchEvent(new Event('input')); })()")
+        self.until("one match", "document.querySelectorAll('dialog.spot .spot-row').length >= 1")
+        self.page.js("document.querySelector('dialog.spot .spot-row').click()")
+        self.until("task selected", "!document.querySelector('dialog.spot') && !document.querySelector('#panel').hidden")
+
     def test_a_task_started_in_the_board_names_the_human_until_an_agent_takes_it_over(self):
         self.load()
         self.open_task("FE-04")

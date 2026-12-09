@@ -119,7 +119,19 @@ header.top > .tools > button, header.top > #help, .board-title { height: 30px; }
 .fm-search { margin: 2px 2px 6px; }
 .fm-body .count { margin-left: auto; padding-left: 12px; }
 .fm-body .off { opacity: .55; }
-.search { position: relative; display: flex; align-items: center; }
+.search { position: relative; display: none; align-items: center; }
+dialog.spot { width: min(600px, calc(100vw - 32px)); margin: 12vh auto auto; border-radius: 14px; }
+dialog.spot form { display: block; padding: 0; }
+.spot-in { display: flex; align-items: center; gap: 10px; padding: 0 16px; height: 52px; border-bottom: 1px solid var(--border); color: var(--faint); }
+.spot-in input { flex: 1; height: 100%; border: 0; background: none; box-shadow: none; outline: none; font-size: 16px; color: var(--text); padding: 0; }
+.spot-list { max-height: min(52vh, 420px); overflow: auto; padding: 6px; }
+.spot-row { display: flex; align-items: center; gap: 10px; width: 100%; height: 36px; padding: 0 10px; border: 0; border-radius: 7px; background: none; color: var(--text); text-align: left; cursor: pointer; }
+.spot-row[aria-selected="true"] { background: var(--hover, rgb(127 127 127 / .16)); }
+.spot-row .sid { color: var(--faint); font-variant-numeric: tabular-nums; flex: none; }
+.spot-row .st { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spot-row .sg { color: var(--muted); font-size: 12px; flex: none; }
+.spot-empty { padding: 18px; text-align: center; color: var(--muted); }
+.spot-foot { display: flex; gap: 14px; padding: 8px 14px; border-top: 1px solid var(--border); color: var(--faint); font-size: 12px; }
 .search input { height: 30px; width: 170px; padding: 0 26px 0 28px; }
 .search .sicon { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); color: var(--faint); pointer-events: none; display: flex; }
 .search kbd { position: absolute; right: 7px; pointer-events: none; }
@@ -809,7 +821,8 @@ dialog.dlg[open]:has(> form > .help) { display: flex; flex-direction: column; }
   <button id="yolo-chip" class="yolo-chip" hidden></button>
   <div class="spacer"></div>
   <div class="tools">
-    <label class="search"><span class="sicon" data-icon="search"></span><input id="search" type="search" placeholder="Filter tasks" aria-label="Filter tasks" autocomplete="off"><kbd>/</kbd></label>
+    <button id="spot" class="icon-btn" data-icon="search" data-tip="Search tasks" data-key="/" aria-haspopup="dialog" aria-label="Search tasks"></button>
+    <label class="search" hidden><span class="sicon" data-icon="search"></span><input id="search" type="search" placeholder="Filter tasks" aria-label="Filter tasks" autocomplete="off"><kbd>/</kbd></label>
     <div class="seg track" role="group" aria-label="View">
       <button id="view-graph" data-icon="graph" data-tip="Dependency graph" data-key="G" aria-label="Graph"><span class="lbl">Graph</span></button>
       <button id="view-board" data-icon="columns" data-tip="Board by state" data-key="B" aria-label="Board"><span class="lbl">Board</span></button>
@@ -2649,6 +2662,37 @@ function matches(t) {
   if (!q) return true;
   const g = groupOf(t);
   return [t.id, t.title, t.desc, g ? g.name : "", ...t.notes.map((n) => n.text || "")].some((s) => s.toLowerCase().includes(q));
+}
+
+// Spotlight: a search box over the tasks. It lists matches as you type and opens the chosen one; it leaves the board's filters alone.
+function spotlight() {
+  if ($("dialog.spot")) return;
+  const input = h("input", { type: "search", placeholder: "Search tasks…", "aria-label": "Search tasks", autocomplete: "off" });
+  const list = h("div", { class: "spot-list", role: "listbox" });
+  const dlg = h("dialog", { class: "dlg spot" }, h("form", { method: "dialog" },
+    h("div", { class: "spot-in" }, icon("search"), input), list,
+    h("div", { class: "spot-foot" }, h("span", {}, "↑↓ move"), h("span", {}, "↵ open"), h("span", {}, "Esc close"))));
+  let rows = [], at = 0;
+  const open = (t) => { dlg.close(); select(t.id); };
+  const paint = () => {
+    const q = input.value.trim().toLowerCase();
+    const hit = (t) => !q || [t.id, t.title, t.desc || "", (groupOf(t) || {}).name || "", ...(t.notes || []).map((n) => n.text || "")].some((x) => x.toLowerCase().includes(q));
+    rows = board.tasks.filter(hit).sort((a, b) => (q && (b.title.toLowerCase().includes(q) - a.title.toLowerCase().includes(q))) || 0).slice(0, 50);
+    at = Math.min(at, Math.max(rows.length - 1, 0));
+    list.replaceChildren(...(rows.length ? rows.map((t, i) => h("button", { type: "button", role: "option", class: "spot-row", "aria-selected": String(i === at), onclick: () => open(t), onmousemove: () => { if (at !== i) { at = i; mark(); } } },
+      h("span", { class: "sid" }, t.id), h("span", { class: "st" }, t.title), h("span", { class: "sg" }, vstate(t)))) : [h("div", { class: "spot-empty" }, "No tasks match.")]));
+  };
+  const mark = () => [...list.children].forEach((el, i) => { el.setAttribute("aria-selected", String(i === at)); if (i === at) el.scrollIntoView({ block: "nearest" }); });
+  input.addEventListener("input", () => { at = 0; paint(); });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (rows.length) { at = (at + (e.key === "ArrowDown" ? 1 : rows.length - 1)) % rows.length; mark(); } }
+    else if (e.key === "Enter") { e.preventDefault(); if (rows[at]) open(rows[at]); }
+  });
+  dlg.addEventListener("close", () => dlg.remove());
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  document.body.append(dlg);
+  paint();
+  showDialog(dlg);
 }
 
 function render() {
@@ -5800,6 +5844,7 @@ function setupChrome() {
   $("#new-task").onclick = () => newTaskDialog();
   $("#help").onclick = helpDialog;
   $("#download").onclick = download;
+  $("#spot").onclick = spotlight;
   const search = $("#search");
   search.addEventListener("input", () => { ui.search = search.value; render(); });
   search.addEventListener("keydown", (e) => {
@@ -5841,6 +5886,7 @@ function setupChrome() {
     // Inside text fields, Ctrl+Z stays the browser's own text undo.
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !keyForField(e)) {
       const k = e.key.toLowerCase();
+      if (k === "k") { e.preventDefault(); spotlight(); return; }
       if (k === "z" || k === "y") { e.preventDefault(); step(k === "y" || e.shiftKey ? "redo" : "undo"); }
       return;
     }
@@ -5870,7 +5916,7 @@ function setupChrome() {
     if (!picking && !menuEl && taskKey(e.key)) { e.preventDefault(); return; }
     const r = $("#viewport").getBoundingClientRect();
     const actions = {
-      "/": () => search.focus(), n: () => newTaskDialog(), g: () => setView("graph"), b: () => setView("board"),
+      "/": spotlight, n: () => newTaskDialog(), g: () => setView("graph"), b: () => setView("board"),
       h: toggleDone, l: toggleOrient, m: () => ui.view === "graph" && toggleArrange(), f: () => fit(true), "?": helpDialog,
       "[": () => setLevelGap(prefs.levelGap - 30), "]": () => setLevelGap(prefs.levelGap + 30),
       "+": () => zoomAt(1.2, r.width / 2, r.height / 2), "=": () => zoomAt(1.2, r.width / 2, r.height / 2), "-": () => zoomAt(1 / 1.2, r.width / 2, r.height / 2),
