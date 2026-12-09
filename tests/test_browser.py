@@ -363,6 +363,17 @@ class BrowserSmokeTests(unittest.TestCase):
                    timeout=5)
         self.assertEqual(self.page.logged(), [])
 
+    def test_state_chips_add_up_and_all_clears_them(self):
+        """A click on a state chip adds it to the filter (no Shift needed), so several states show at once; All clears them."""
+        self.load()
+        chips = "[...document.querySelectorAll('#chips .schip')]"
+        self.page.js(f"{chips}.find((c) => c.classList.contains('s-todo')).click()")
+        self.page.js(f"{chips}.find((c) => c.classList.contains('s-done')).click()")
+        self.until("both chips pressed", f"{chips}.filter((c) => c.getAttribute('aria-pressed') === 'true').length === 2")
+        self.page.js(f"{chips}.find((c) => c.classList.contains('s-all')).click()")
+        self.until("All pressed and the rest off", f"{chips}.filter((c) => c.getAttribute('aria-pressed') === 'true').length === 1 && "
+                                                   f"{chips}[0].classList.contains('s-all')")
+
     def test_a_task_started_in_the_board_names_the_human_until_an_agent_takes_it_over(self):
         self.load()
         self.open_task("FE-04")

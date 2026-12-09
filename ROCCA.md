@@ -11,3 +11,8 @@ Cambios respecto al original (mantenerlos mínimos para poder traer upstream):
 - El puente con el Project de GitHub y con T3 Code vive en el repo `welovescreenshots` (`tools/kanvas/puente.py`), no aquí.
 
 Para traer cambios de upstream: `git remote add upstream https://github.com/XMihura/Kanvas && git fetch upstream && git merge upstream/main`.
+
+## Filtros (Board)
+- Los chips de estado son multiselección (clic suma/quita; Shift = solo ese); chip «All» los limpia.
+- Fila de chips de equipo (`#gchips`) para filtrar por grupo.
+- Tema oscuro por defecto.
