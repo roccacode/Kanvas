@@ -374,6 +374,13 @@ class BrowserSmokeTests(unittest.TestCase):
         self.until("All pressed and the rest off", f"{chips}.filter((c) => c.getAttribute('aria-pressed') === 'true').length === 1 && "
                                                    f"{chips}[0].classList.contains('s-all')")
 
+    def test_agent_dropdown_writes_the_agente_line_in_the_description(self):
+        self.load()
+        self.open_task("FE-04")
+        self.until("dropdown", "!!document.querySelector('#panel .agent-pick')")
+        self.page.js("(() => { const s = document.querySelector('#panel .agent-pick'); s.value = 'opus high'; s.dispatchEvent(new Event('change')); })()")
+        self.wait_for("agente line saved", lambda: "agente: opus high" in (kanvas.find_task(kanvas.load_board(self.path), "FE-04").get("desc") or ""))
+
     def test_spotlight_search_opens_a_task_from_the_magnifier(self):
         """The app bar has one magnifier; it opens a search box that lists matches and opens the chosen task."""
         self.load()

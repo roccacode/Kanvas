@@ -366,6 +366,8 @@ button.yolo-go, button.yolo-go:hover { border: 0; color: var(--yolo-ink); font-w
 .now-yolo-pick { padding-left: 20px; }
 .now-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .now-actions .yolo-btn:not(:first-child) { margin-left: auto; }
+.agent-field { display: flex; align-items: center; gap: 6px; color: var(--faint); flex: 1 1 100%; }
+.agent-field select { flex: 1; height: 30px; }
 .now-hint { display: flex; align-items: center; gap: 8px; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
 .now-hint > span { flex: 1; }
 .now-hint .dismiss { flex: none; }
@@ -4214,6 +4216,7 @@ function nowCard(t, vs, ro, note) {
   const ya = ro || editing || t.yolo || via || stop || !["proposed", "todo", "blocked"].includes(vs) ? null
     : { label: "YOLO up to here…", icon: "zap", run: () => startYolo(t, "on") };
   const moves = ro || editing ? [] : stateMoves(t);
+  const agentPick = ro || editing || !["proposed", "todo", "blocked"].includes(vs) ? null : agentSelect(t);
   const gone = q && !ro && !editing ? h("button", { class: "dismiss", title: "No reply is coming in the chat: clear the question with a note", onclick: dismiss }, icon("x"), "Dismiss") : null;
   return h("div", { class: `now s-${q ? "ask" : vs}` },
     h("div", { class: "now-head" }, mark, headline, who, note && !ro && !editing ? noteEditBtn(t, note) : null),
@@ -4224,9 +4227,27 @@ function nowCard(t, vs, ro, note) {
     cr && !editing ? h("div", { class: "now-hint" }, h("span", {}, `Waiting for ${author} to revise it. The next note from an agent clears the request.`)) : null,
     mine && !q && !ro && !editing ? h("div", { class: "now-hint" }, h("span", {}, "You started it. An agent you tell to ", say(), " takes it over.")) : null,
     yolo,
-    moves.length || ya ? h("div", { class: "now-actions" },
+    moves.length || ya || agentPick ? h("div", { class: "now-actions" },
+      agentPick,
       moves.map((m) => h("button", { class: m.primary ? `primary to s-${m.to}` : m.danger ? "danger" : "", title: m.to && !m.primary ? `Moves it to ${LABEL[m.to]}` : null, onclick: m.run }, icon(m.icon), m.label)),
       ya ? h("button", { class: "yolo-btn", onclick: ya.run }, icon(ya.icon), ya.label) : null) : null);
+}
+
+// Which agent T3 launches for the task. It is kept as an "agente: model effort" line in the description, which the bridge reads.
+const AGENTS = [["", "Sonnet · medium (default)"], ["sonnet high", "Sonnet · high"], ["opus medium", "Opus · medium"], ["opus high", "Opus · high"], ["haiku medium", "Haiku · medium"]];
+const AGENT_LINE = /^[ \t]*agente[ \t]*:[ \t]*(\w[\w.-]*)(?:[ \t]+(low|medium|high|xhigh|max))?[ \t]*$/im;
+function agentSelect(t) {
+  const m = (t.desc || "").match(AGENT_LINE), cur = m ? `${m[1].toLowerCase()} ${m[2] || "medium"}` : "";
+  const known = AGENTS.some(([v]) => v === cur);
+  const sel = h("select", { class: "agent-pick", "aria-label": "Agent T3 will launch", title: "Agent T3 will launch when you start it",
+    onchange: () => {
+      const rest = (t.desc || "").replace(AGENT_LINE, "").replace(/\n{3,}/g, "\n\n").trim();
+      const desc = sel.value ? (rest ? `${rest}\n\nagente: ${sel.value}` : `agente: ${sel.value}`) : rest;
+      if (desc !== (t.desc || "")) commit(ops.set(t.id, { desc }, { desc: t.desc }));
+    } },
+    ...(known ? [] : [h("option", { value: cur, selected: true }, cur)]),
+    ...AGENTS.map(([v, l]) => h("option", { value: v, selected: v === cur }, l)));
+  return h("label", { class: "agent-field" }, icon("play"), sel);
 }
 
 function stateMenu(t) {
